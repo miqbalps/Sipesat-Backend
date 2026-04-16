@@ -1,0 +1,42 @@
+-- MySQL/RDS schema for SIPESAT
+-- Jalankan pada database yang sama dengan DB_NAME di .env
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT NOT NULL AUTO_INCREMENT,
+  name VARCHAR(120) NOT NULL,
+  access_code VARCHAR(12) NOT NULL,
+  role VARCHAR(20) NOT NULL DEFAULT 'masyarakat',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uniq_users_access_code (access_code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS reports (
+  id INT NOT NULL AUTO_INCREMENT,
+  user_id INT NOT NULL,
+  photo_url TEXT NOT NULL,
+  lat DECIMAL(10,7) NOT NULL,
+  lng DECIMAL(10,7) NOT NULL,
+  description TEXT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'Pending',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_reports_user_id (user_id),
+  KEY idx_reports_status (status),
+  CONSTRAINT fk_reports_user FOREIGN KEY (user_id) REFERENCES users(id)
+    ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS schedules (
+  id INT NOT NULL AUTO_INCREMENT,
+  report_id INT NOT NULL,
+  pickup_date DATE NOT NULL,
+  pickup_time TIME NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uniq_schedules_report_id (report_id),
+  CONSTRAINT fk_schedules_report FOREIGN KEY (report_id) REFERENCES reports(id)
+    ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
